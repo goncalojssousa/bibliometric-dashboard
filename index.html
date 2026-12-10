@@ -17,67 +17,65 @@
     <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 
     <style>
+        :root {
+            --brand-primary: #BF2723;
+            --brand-dark: #921C19;
+            --ink-primary: #18181B;
+            --surface-muted: #F4F4F5;
+            --page-bg: #FAFAFA;
+            --card-bg: #FFFFFF;
+        }
         body {
-            background-color: #fafafa;
-            color: #BF2723;
+            background-color: var(--page-bg);
+            color: var(--ink-primary);
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
         .card {
-    background: #FFFFFF;
-    border: 1px solid #E4E4E7;
-    border-radius: 1rem;
-    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.025);
-    transition: box-shadow 0.2s ease;
-}
-
-.card:hover {
-    box-shadow: 0 4px 14px rgba(24, 24, 27, 0.055);
-}
-
-button:focus-visible,
-select:focus-visible,
-input:focus-visible {
-    outline: 2px solid #BF2723;
-    outline-offset: 2px;
-}
-
-.network-container {
-    background: #FAFAFA;
-    border: 1px solid #E4E4E7;
-}
-
-.pill-active {
-    background-color: #BF2723;
-    color: #FFFFFF;
-}
-
-.pill-inactive {
-    background-color: #F4F4F5;
-    color: #52525B;
-}
-
-.pill-inactive:hover {
-    background-color: #FEECEB;
-    color: #921C19;
-}
+            background: var(--card-bg);
+            border: 1px solid var(--surface-muted);
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(24, 24, 27, 0.03), 0 1px 2px rgba(24, 24, 27, 0.02);
+        }
+        .network-container {
+            height: 560px;
+            width: 100%;
+            border-radius: 0.75rem;
+            background: var(--page-bg);
+            border: 1px solid var(--surface-muted);
+        }
+        .pill-active {
+            background-color: var(--brand-primary);
+            color: var(--card-bg);
+        }
+        .pill-active:hover {
+            background-color: var(--brand-dark);
+        }
+        .pill-inactive {
+            background-color: var(--surface-muted);
+            color: var(--ink-primary);
+        }
+        .pill-inactive:hover {
+            background-color: #e4e4e7;
+            color: var(--ink-primary);
+        }
     </style>
 </head>
 <body class="pb-16">
 
     <!-- Barra Superior Minimalista -->
-    <nav class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-zinc-100">
+    <nav class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#F4F4F5]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-sm">B</div>
-                <span class="font-bold text-zinc-900 tracking-tight">Análise Bibliométrica</span>
+                <div class="w-8 h-8 rounded-lg bg-[#BF2723] text-white flex items-center justify-center font-bold text-sm">B</div>
+                <span class="font-bold text-[#18181B] tracking-tight">Análise Bibliométrica</span>
             </div>
             
             <div class="flex items-center gap-3">
-                <span id="status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
+                <span id="status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#F4F4F5] text-[#18181B]">
                     A carregar dados...
                 </span>
-                <label class="cursor-pointer text-xs font-semibold px-3.5 py-2 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <label class="cursor-pointer text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#BF2723] text-white hover:bg-[#921C19] transition">
                     Importar .xlsx
                     <input type="file" id="file-upload" accept=".xlsx, .xls" class="hidden" />
                 </label>
@@ -90,16 +88,16 @@ input:focus-visible {
         <!-- Barra de Filtros Compacta -->
         <section class="card p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-2 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200/60">
-                    <span class="text-xs font-medium text-zinc-500">Período:</span>
-                    <select id="filter-year-min" class="bg-transparent text-xs font-semibold text-zinc-800 focus:outline-none"></select>
-                    <span class="text-zinc-400 text-xs">–</span>
-                    <select id="filter-year-max" class="bg-transparent text-xs font-semibold text-zinc-800 focus:outline-none"></select>
+                <div class="flex items-center gap-2 bg-[#F4F4F5] px-3 py-1.5 rounded-lg">
+                    <span class="text-xs font-medium text-[#18181B]/70">Período:</span>
+                    <select id="filter-year-min" class="bg-transparent text-xs font-semibold text-[#18181B] focus:outline-none"></select>
+                    <span class="text-[#18181B]/50 text-xs">–</span>
+                    <select id="filter-year-max" class="bg-transparent text-xs font-semibold text-[#18181B] focus:outline-none"></select>
                 </div>
 
-                <div class="flex items-center gap-2 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200/60">
-                    <span class="text-xs font-medium text-zinc-500">Quartil SJR:</span>
-                    <select id="filter-quartile" class="bg-transparent text-xs font-semibold text-zinc-800 focus:outline-none">
+                <div class="flex items-center gap-2 bg-[#F4F4F5] px-3 py-1.5 rounded-lg">
+                    <span class="text-xs font-medium text-[#18181B]/70">Quartil SJR:</span>
+                    <select id="filter-quartile" class="bg-transparent text-xs font-semibold text-[#18181B] focus:outline-none">
                         <option value="ALL">Todos</option>
                         <option value="Q1">Q1 (≤ 25)</option>
                         <option value="Q2">Q2 (26–50)</option>
@@ -109,9 +107,9 @@ input:focus-visible {
                     </select>
                 </div>
 
-                <div class="flex items-center gap-2 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200/60">
-                    <span class="text-xs font-medium text-zinc-500">Acesso:</span>
-                    <select id="filter-oa" class="bg-transparent text-xs font-semibold text-zinc-800 focus:outline-none">
+                <div class="flex items-center gap-2 bg-[#F4F4F5] px-3 py-1.5 rounded-lg">
+                    <span class="text-xs font-medium text-[#18181B]/70">Acesso:</span>
+                    <select id="filter-oa" class="bg-transparent text-xs font-semibold text-[#18181B] focus:outline-none">
                         <option value="ALL">Todos</option>
                         <option value="OA">Open Access</option>
                         <option value="CLOSED">Restrito</option>
@@ -119,7 +117,7 @@ input:focus-visible {
                 </div>
             </div>
 
-            <button id="btn-reset" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 transition">
+            <button id="btn-reset" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#18181B] hover:bg-[#921C19] hover:text-white transition">
                 Limpar filtros
             </button>
         </section>
@@ -127,28 +125,28 @@ input:focus-visible {
         <!-- KPIs Principais -->
         <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <div class="card p-5">
-                <p class="text-xs font-medium text-zinc-400">Documentos</p>
-                <p id="kpi-docs" class="text-2xl font-bold text-zinc-900 mt-1">-</p>
+                <p class="text-xs font-medium text-[#18181B]/60">Documentos</p>
+                <p id="kpi-docs" class="text-2xl font-bold text-[#18181B] mt-1">-</p>
             </div>
             <div class="card p-5">
-                <p class="text-xs font-medium text-zinc-400">Citações</p>
-                <p id="kpi-citations" class="text-2xl font-bold text-blue-600 mt-1">-</p>
+                <p class="text-xs font-medium text-[#18181B]/60">Citações</p>
+                <p id="kpi-citations" class="text-2xl font-bold text-[#BF2723] mt-1">-</p>
             </div>
             <div class="card p-5">
-                <p class="text-xs font-medium text-zinc-400">Citações / Doc</p>
-                <p id="kpi-avg-cit" class="text-2xl font-bold text-zinc-900 mt-1">-</p>
+                <p class="text-xs font-medium text-[#18181B]/60">Citações / Doc</p>
+                <p id="kpi-avg-cit" class="text-2xl font-bold text-[#18181B] mt-1">-</p>
             </div>
             <div class="card p-5">
-                <p class="text-xs font-medium text-zinc-400">FWCI Médio</p>
-                <p id="kpi-fwci" class="text-2xl font-bold text-emerald-600 mt-1">-</p>
+                <p class="text-xs font-medium text-[#18181B]/60">FWCI Médio</p>
+                <p id="kpi-fwci" class="text-2xl font-bold text-[#921C19] mt-1">-</p>
             </div>
             <div class="card p-5">
-                <p class="text-xs font-medium text-zinc-400">Revistas Q1 (SJR)</p>
-                <p id="kpi-q1" class="text-2xl font-bold text-violet-600 mt-1">-</p>
+                <p class="text-xs font-medium text-[#18181B]/60">Revistas Q1 (SJR)</p>
+                <p id="kpi-q1" class="text-2xl font-bold text-[#BF2723] mt-1">-</p>
             </div>
             <div class="card p-5">
-                <p class="text-xs font-medium text-zinc-400">Visualizações</p>
-                <p id="kpi-views" class="text-2xl font-bold text-zinc-900 mt-1">-</p>
+                <p class="text-xs font-medium text-[#18181B]/60">Visualizações</p>
+                <p id="kpi-views" class="text-2xl font-bold text-[#18181B] mt-1">-</p>
             </div>
         </section>
 
@@ -157,8 +155,8 @@ input:focus-visible {
             <!-- Evolução Temporal -->
             <div class="card p-6 lg:col-span-7">
                 <div class="mb-3">
-                    <h2 class="text-sm font-bold text-zinc-900">Produção Científica e Impacto Anual</h2>
-                    <p class="text-xs text-zinc-400">Número de publicações e citações acumuladas por ano</p>
+                    <h2 class="text-sm font-bold text-[#18181B]">Produção Científica e Impacto Anual</h2>
+                    <p class="text-xs text-[#18181B]/60">Número de publicações e citações acumuladas por ano</p>
                 </div>
                 <div id="chart-timeline" class="h-72"></div>
             </div>
@@ -166,8 +164,8 @@ input:focus-visible {
             <!-- Análise de Quartis -->
             <div class="card p-6 lg:col-span-5">
                 <div class="mb-3">
-                    <h2 class="text-sm font-bold text-zinc-900">Distribuição por Quartis (SJR, CiteScore, SNIP)</h2>
-                    <p class="text-xs text-zinc-400">Classificação por percentil no ano de publicação (Q1 ≤ 25)</p>
+                    <h2 class="text-sm font-bold text-[#18181B]">Distribuição por Quartis (SJR, CiteScore, SNIP)</h2>
+                    <p class="text-xs text-[#18181B]/60">Classificação por percentil no ano de publicação (Q1 ≤ 25)</p>
                 </div>
                 <div id="chart-quartiles" class="h-72"></div>
             </div>
@@ -175,8 +173,8 @@ input:focus-visible {
             <!-- Top Keywords -->
             <div class="card p-6 lg:col-span-6">
                 <div class="mb-3">
-                    <h2 class="text-sm font-bold text-zinc-900">Palavras-Chave Mais Frequentes</h2>
-                    <p class="text-xs text-zinc-400">Termos indexados pelos autores</p>
+                    <h2 class="text-sm font-bold text-[#18181B]">Palavras-Chave Mais Frequentes</h2>
+                    <p class="text-xs text-[#18181B]/60">Termos indexados pelos autores</p>
                 </div>
                 <div id="chart-keywords" class="h-72"></div>
             </div>
@@ -184,8 +182,8 @@ input:focus-visible {
             <!-- Top Áreas ASJC -->
             <div class="card p-6 lg:col-span-6">
                 <div class="mb-3">
-                    <h2 class="text-sm font-bold text-zinc-900">Áreas Temáticas (ASJC)</h2>
-                    <p class="text-xs text-zinc-400">Classificação disciplinar Scopus</p>
+                    <h2 class="text-sm font-bold text-[#18181B]">Áreas Temáticas (ASJC)</h2>
+                    <p class="text-xs text-[#18181B]/60">Classificação disciplinar Scopus</p>
                 </div>
                 <div id="chart-areas" class="h-72"></div>
             </div>
@@ -195,15 +193,15 @@ input:focus-visible {
         <section class="card p-6 space-y-5">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h2 class="text-base font-bold text-zinc-900">Redes de Ligação Bibliométrica</h2>
-                    <p class="text-xs text-zinc-400">Explore coocorrências e redes de colaboração. Passe o cursor ou clique num nó para destacar ligações.</p>
+                    <h2 class="text-base font-bold text-[#18181B]">Redes de Ligação Bibliométrica</h2>
+                    <p class="text-xs text-[#18181B]/60">Explore coocorrências e redes de colaboração. Passe o cursor ou clique num nó para destacar ligações.</p>
                 </div>
 
                 <!-- Controlos da Rede -->
                 <div class="flex flex-wrap items-center gap-3">
-                    <div class="flex items-center gap-2 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200/60">
-                        <label for="min-occ" class="text-xs font-medium text-zinc-600">Ocorrências mín.:</label>
-                        <input type="number" id="min-occ" value="1" min="1" max="15" class="w-12 bg-transparent text-xs font-bold text-zinc-900 text-center focus:outline-none">
+                    <div class="flex items-center gap-2 bg-[#F4F4F5] px-3 py-1.5 rounded-lg">
+                        <label for="min-occ" class="text-xs font-medium text-[#18181B]/80">Ocorrências mín.:</label>
+                        <input type="number" id="min-occ" value="1" min="1" max="15" class="w-12 bg-transparent text-xs font-bold text-[#18181B] text-center focus:outline-none">
                     </div>
                 </div>
             </div>
@@ -226,22 +224,22 @@ input:focus-visible {
 
             <!-- Canvas da Rede -->
             <div id="network-graph" class="network-container"></div>
-            <div id="network-stats" class="text-xs text-zinc-400 flex flex-wrap justify-between gap-2"></div>
+            <div id="network-stats" class="text-xs text-[#18181B]/60 flex flex-wrap justify-between gap-2"></div>
         </section>
 
         <!-- Tabela Detalhada -->
         <section class="card p-6">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-3">
                 <div>
-                    <h2 class="text-base font-bold text-zinc-900">Publicações Analisadas</h2>
-                    <p class="text-xs text-zinc-400">Ordenadas por número total de citações</p>
+                    <h2 class="text-base font-bold text-[#18181B]">Publicações Analisadas</h2>
+                    <p class="text-xs text-[#18181B]/60">Ordenadas por número total de citações</p>
                 </div>
-                <input type="text" id="search-table" placeholder="Filtrar título, autor ou revista..." class="w-full sm:w-72 bg-zinc-50 border border-zinc-200 rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:border-zinc-400">
+                <input type="text" id="search-table" placeholder="Filtrar título, autor ou revista..." class="w-full sm:w-72 bg-[#F4F4F5] border border-transparent rounded-lg px-3.5 py-2 text-xs text-[#18181B] focus:outline-none focus:border-[#BF2723] focus:bg-white transition">
             </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-zinc-100 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                        <tr class="border-b border-[#F4F4F5] text-[11px] font-semibold uppercase tracking-wider text-[#18181B]/60">
                             <th class="py-3 px-3">Ano</th>
                             <th class="py-3 px-3">Título</th>
                             <th class="py-3 px-3">Autores</th>
@@ -251,7 +249,7 @@ input:focus-visible {
                             <th class="py-3 px-3 text-right">FWCI</th>
                         </tr>
                     </thead>
-                    <tbody id="docs-table-body" class="divide-y divide-zinc-100 text-xs"></tbody>
+                    <tbody id="docs-table-body" class="divide-y divide-[#F4F4F5] text-xs"></tbody>
                 </table>
             </div>
         </section>
@@ -261,21 +259,12 @@ input:focus-visible {
     <script>
         let rawData = [];
         let filteredData = [];
-        let currentNetworkType = 'authors'; // Inicia na rede de coautoria com nomes visíveis
+        let currentNetworkType = 'authors';
         let networkInstance = null;
 
-        const palette = [
-    '#BF2723',
-    '#18181B',
-    '#921C19',
-    '#737373',
-    '#D97770',
-    '#A1A1AA',
-    '#E5A09B',
-    '#52525B'
-];
+        const palette = ['#BF2723', '#18181B', '#921C19', '#52525B', '#D93833', '#3F3F46', '#7F1D1D', '#71717A', '#E04F4A', '#27272A'];
 
-        // Cálculo de Quartil segundo a fórmula exata do Power Query:
+        // Cálculo de Quartil segundo a fórmula do Power Query:
         // if val = "-" or val = null or not number -> "-"
         // <= 25 -> Q1 | <= 50 -> Q2 | <= 75 -> Q3 | <= 100 -> Q4
         function getQuartile(val) {
@@ -297,10 +286,10 @@ input:focus-visible {
                 const buffer = await response.arrayBuffer();
                 processWorkbook(buffer);
                 badge.textContent = 'VOSVIEWER.xlsx ativo';
-                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-[#F4F4F5] text-[#921C19] font-semibold';
             } catch (err) {
                 badge.textContent = 'Selecione o ficheiro .xlsx';
-                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-[#F4F4F5] text-[#18181B]';
             }
         }
 
@@ -312,7 +301,7 @@ input:focus-visible {
                 processWorkbook(evt.target.result);
                 const badge = document.getElementById('status-badge');
                 badge.textContent = file.name;
-                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-[#F4F4F5] text-[#921C19] font-semibold';
             };
             reader.readAsArrayBuffer(file);
         });
@@ -322,7 +311,6 @@ input:focus-visible {
             const sheet = workbook.Sheets[workbook.SheetNames[0]];
             const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
 
-            // Enriquecer cada linha com os quartis calculados
             rawData = rows.map(r => ({
                 ...r,
                 _SJR_Q: getQuartile(r['SJR percentile (publication year) *']),
@@ -417,33 +405,11 @@ input:focus-visible {
 
         function renderCharts() {
             const commonLayout = {
-                font: {
-        family: 'Plus Jakarta Sans, sans-serif',
-        size: 11,
-        color: '#52525B'
-    },
-    paper_bgcolor: 'transparent',
-    plot_bgcolor: 'transparent',
-    margin: { t: 15, b: 35, l: 40, r: 20 },
-    hoverlabel: {
-        bgcolor: '#18181B',
-        bordercolor: '#18181B',
-        font: {
-            color: '#FFFFFF',
-            family: 'Plus Jakarta Sans'
-        }
-    },
-    xaxis: {
-        gridcolor: '#F4F4F5',
-        linecolor: '#E4E4E7',
-        zerolinecolor: '#E4E4E7'
-    },
-    yaxis: {
-        gridcolor: '#F4F4F5',
-        linecolor: '#E4E4E7',
-        zerolinecolor: '#E4E4E7'
-    }
-};
+                font: { family: 'Plus Jakarta Sans, sans-serif', size: 11, color: '#18181B' },
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                margin: { t: 15, b: 35, l: 40, r: 20 }
+            };
 
             // 1. Evolução Temporal
             const yearMap = {};
@@ -461,7 +427,7 @@ input:focus-visible {
                     y: years.map(y => yearMap[y].docs),
                     name: 'Publicações',
                     type: 'bar',
-                    marker: { color: '#BF2723', radius: 4 }
+                    marker: { color: '#18181B' }
                 },
                 {
                     x: years,
@@ -470,13 +436,13 @@ input:focus-visible {
                     type: 'scatter',
                     mode: 'lines+markers',
                     yaxis: 'y2',
-                    line: { color: '#18181B', width: 2.5 },
-                    marker: { size: 7 }
+                    line: { color: '#BF2723', width: 2.5 },
+                    marker: { size: 7, color: '#921C19' }
                 }
             ], {
                 ...commonLayout,
                 margin: { t: 20, b: 35, l: 40, r: 40 },
-                yaxis: { gridcolor: '#f4f4f5', zeroline: false },
+                yaxis: { gridcolor: '#F4F4F5', zeroline: false },
                 yaxis2: { overlaying: 'y', side: 'right', showgrid: false },
                 legend: { orientation: 'h', y: 1.15 }
             }, { responsive: true, displayModeBar: false });
@@ -488,11 +454,11 @@ input:focus-visible {
             Plotly.newPlot('chart-quartiles', [
                 { x: qLabels, y: countQ('_SJR_Q'), name: 'SJR', type: 'bar', marker: { color: '#BF2723' } },
                 { x: qLabels, y: countQ('_CiteScore_Q'), name: 'CiteScore', type: 'bar', marker: { color: '#18181B' } },
-                { x: qLabels, y: countQ('_SNIP_Q'), name: 'SNIP', type: 'bar', marker: { color: '#A1A1AA' } }
+                { x: qLabels, y: countQ('_SNIP_Q'), name: 'SNIP', type: 'bar', marker: { color: '#71717A' } }
             ], {
                 ...commonLayout,
                 barmode: 'group',
-                yaxis: { gridcolor: '#f4f4f5', zeroline: false },
+                yaxis: { gridcolor: '#F4F4F5', zeroline: false },
                 legend: { orientation: 'h', y: 1.15 }
             }, { responsive: true, displayModeBar: false });
 
@@ -507,7 +473,7 @@ input:focus-visible {
             }], {
                 ...commonLayout,
                 margin: { t: 10, b: 25, l: 165, r: 20 },
-                xaxis: { gridcolor: '#f4f4f5' }
+                xaxis: { gridcolor: '#F4F4F5' }
             }, { responsive: true, displayModeBar: false });
 
             // 4. Top Áreas ASJC
@@ -517,11 +483,11 @@ input:focus-visible {
                 y: topAreas.map(d => d[0].length > 34 ? d[0].slice(0, 34) + '…' : d[0]),
                 type: 'bar',
                 orientation: 'h',
-                marker: { color: '#737373' }
+                marker: { color: '#921C19' }
             }], {
                 ...commonLayout,
                 margin: { t: 10, b: 25, l: 210, r: 20 },
-                xaxis: { gridcolor: '#f4f4f5' }
+                xaxis: { gridcolor: '#F4F4F5' }
             }, { responsive: true, displayModeBar: false });
         }
 
@@ -564,7 +530,7 @@ input:focus-visible {
                         to,
                         value: weight,
                         title: `Ligações conjuntas: ${weight}`,
-                        color: { color: '#e4e4e7', highlight: '#BF2723', hover: '#921C19' }
+                        color: { color: '#d4d4d8', highlight: '#BF2723', hover: '#921C19' }
                     });
                     degreeMap[from] = (degreeMap[from] || 0) + weight;
                     degreeMap[to] = (degreeMap[to] || 0) + weight;
@@ -577,26 +543,19 @@ input:focus-visible {
                 const colorIdx = (degreeMap[id] || idx) % palette.length;
                 return {
                     id,
-                    label: id, // Nome completo do autor / termo visível no nó
+                    label: id,
                     value: nodeFreq[id],
                     title: `${id}\nPublicações: ${nodeFreq[id]} | Coautoria/Ligações: ${degreeMap[id] || 0}`,
                     color: {
-    background: palette[colorIdx],
-    border: '#FFFFFF',
-    highlight: {
-        background: '#921C19',
-        border: '#18181B'
-    },
-    hover: {
-        background: '#D97770',
-        border: '#BF2723'
-    }
-},
+                        background: palette[colorIdx],
+                        border: '#FFFFFF',
+                        highlight: { background: '#921C19', border: '#18181B' }
+                    },
                     font: {
                         size: isAuthors ? 13 : 12,
-                        color: '#18181b',
+                        color: '#18181B',
                         face: 'Plus Jakarta Sans',
-                        background: 'rgba(255, 255, 255, 0.85)', // Fundo limpo para ler os nomes dos autores
+                        background: 'rgba(255, 255, 255, 0.9)',
                         strokeWidth: 0
                     }
                 };
@@ -640,11 +599,11 @@ input:focus-visible {
 
         function getQuartileBadge(q) {
             const styles = {
-                'Q1': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'Q2': 'bg-blue-50 text-blue-700 border-blue-200',
-                'Q3': 'bg-amber-50 text-amber-700 border-amber-200',
-                'Q4': 'bg-rose-50 text-rose-700 border-rose-200',
-                '-':  'bg-zinc-100 text-zinc-500 border-zinc-200'
+                'Q1': 'bg-[#BF2723] text-white border-[#BF2723]',
+                'Q2': 'bg-[#18181B] text-white border-[#18181B]',
+                'Q3': 'bg-[#F4F4F5] text-[#921C19] border-[#921C19]/30',
+                'Q4': 'bg-[#F4F4F5] text-[#18181B] border-[#18181B]/20',
+                '-':  'bg-[#F4F4F5] text-[#18181B]/60 border-transparent'
             };
             return `<span class="inline-block px-2 py-0.5 text-[11px] font-semibold rounded-md border ${styles[q] || styles['-']}">${q}</span>`;
         }
@@ -657,22 +616,22 @@ input:focus-visible {
 
             sorted.forEach(row => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-zinc-50/80 transition';
+                tr.className = 'hover:bg-[#FAFAFA] transition';
                 const doiLink = row.DOI && row.DOI !== '-' ? `https://doi.org/${row.DOI}` : '#';
                 const authorsFormatted = String(row.Authors || '').split('|').map(a => a.trim()).join('; ');
 
                 tr.innerHTML = `
-                    <td class="py-3.5 px-3 font-medium text-zinc-500">${row.Year || '-'}</td>
+                    <td class="py-3.5 px-3 font-medium text-[#18181B]/70">${row.Year || '-'}</td>
                     <td class="py-3.5 px-3 max-w-md">
-                        <a href="${doiLink}" target="_blank" class="font-semibold text-zinc-900 hover:text-blue-600 transition line-clamp-2">
+                        <a href="${doiLink}" target="_blank" class="font-semibold text-[#18181B] hover:text-[#BF2723] transition line-clamp-2">
                             ${row.Title || 'Sem título'}
                         </a>
                     </td>
-                    <td class="py-3.5 px-3 text-zinc-600">${authorsFormatted}</td>
-                    <td class="py-3.5 px-3 text-zinc-500">${row['Scopus Source title'] || '-'}</td>
+                    <td class="py-3.5 px-3 text-[#18181B]/80">${authorsFormatted}</td>
+                    <td class="py-3.5 px-3 text-[#18181B]/70">${row['Scopus Source title'] || '-'}</td>
                     <td class="py-3.5 px-3 text-center">${getQuartileBadge(row._SJR_Q)}</td>
-                    <td class="py-3.5 px-3 text-right font-bold text-zinc-900">${row.Citations || 0}</td>
-                    <td class="py-3.5 px-3 text-right font-semibold text-emerald-600">${Number(row['Field-Weighted Citation Impact'] || 0).toFixed(2)}</td>
+                    <td class="py-3.5 px-3 text-right font-bold text-[#18181B]">${row.Citations || 0}</td>
+                    <td class="py-3.5 px-3 text-right font-semibold text-[#921C19]">${Number(row['Field-Weighted Citation Impact'] || 0).toFixed(2)}</td>
                 `;
                 tbody.appendChild(tr);
             });
