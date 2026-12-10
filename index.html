@@ -19,35 +19,48 @@
     <style>
         body {
             background-color: #fafafa;
-            color: ##BF2723;
+            color: #BF2723;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
         .card {
-            background: #ffffff;
-            border: 1px solid #f4f4f5;
-            border-radius: 1rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.01);
-        }
-        .network-container {
-            height: 560px;
-            width: 100%;
-            border-radius: 0.75rem;
-            background: #fcfcfc;
-            border: 1px solid #f4f4f5;
-        }
-        .pill-active {
-            background-color: #18181b;
-            color: #ffffff;
-        }
-        .pill-inactive {
-            background-color: #f4f4f5;
-            color: #52525b;
-        }
-        .pill-inactive:hover {
-            background-color: #e4e4e7;
-            color: #18181b;
-        }
+    background: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    border-radius: 1rem;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.025);
+    transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 14px rgba(24, 24, 27, 0.055);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid #BF2723;
+    outline-offset: 2px;
+}
+
+.network-container {
+    background: #FAFAFA;
+    border: 1px solid #E4E4E7;
+}
+
+.pill-active {
+    background-color: #BF2723;
+    color: #FFFFFF;
+}
+
+.pill-inactive {
+    background-color: #F4F4F5;
+    color: #52525B;
+}
+
+.pill-inactive:hover {
+    background-color: #FEECEB;
+    color: #921C19;
+}
     </style>
 </head>
 <body class="pb-16">
@@ -251,7 +264,16 @@
         let currentNetworkType = 'authors'; // Inicia na rede de coautoria com nomes visíveis
         let networkInstance = null;
 
-        const palette = ['#2563eb', '#10b981', '#8b5cf6', '#f59e0b', '#ec4899', '#06b6d4', '#f97316', '#6366f1', '#14b8a6', '#e11d48'];
+        const palette = [
+    '#BF2723',
+    '#18181B',
+    '#921C19',
+    '#737373',
+    '#D97770',
+    '#A1A1AA',
+    '#E5A09B',
+    '#52525B'
+];
 
         // Cálculo de Quartil segundo a fórmula exata do Power Query:
         // if val = "-" or val = null or not number -> "-"
@@ -395,11 +417,33 @@
 
         function renderCharts() {
             const commonLayout = {
-                font: { family: 'Plus Jakarta Sans, sans-serif', size: 11, color: '#52525b' },
-                paper_bgcolor: 'transparent',
-                plot_bgcolor: 'transparent',
-                margin: { t: 15, b: 35, l: 40, r: 20 }
-            };
+                font: {
+        family: 'Plus Jakarta Sans, sans-serif',
+        size: 11,
+        color: '#52525B'
+    },
+    paper_bgcolor: 'transparent',
+    plot_bgcolor: 'transparent',
+    margin: { t: 15, b: 35, l: 40, r: 20 },
+    hoverlabel: {
+        bgcolor: '#18181B',
+        bordercolor: '#18181B',
+        font: {
+            color: '#FFFFFF',
+            family: 'Plus Jakarta Sans'
+        }
+    },
+    xaxis: {
+        gridcolor: '#F4F4F5',
+        linecolor: '#E4E4E7',
+        zerolinecolor: '#E4E4E7'
+    },
+    yaxis: {
+        gridcolor: '#F4F4F5',
+        linecolor: '#E4E4E7',
+        zerolinecolor: '#E4E4E7'
+    }
+};
 
             // 1. Evolução Temporal
             const yearMap = {};
@@ -417,7 +461,7 @@
                     y: years.map(y => yearMap[y].docs),
                     name: 'Publicações',
                     type: 'bar',
-                    marker: { color: '#18181b', radius: 4 }
+                    marker: { color: '#BF2723', radius: 4 }
                 },
                 {
                     x: years,
@@ -426,7 +470,7 @@
                     type: 'scatter',
                     mode: 'lines+markers',
                     yaxis: 'y2',
-                    line: { color: '#2563eb', width: 2.5 },
+                    line: { color: '#18181B', width: 2.5 },
                     marker: { size: 7 }
                 }
             ], {
@@ -442,9 +486,9 @@
             const countQ = (field) => qLabels.map(q => filteredData.filter(r => r[field] === q).length);
 
             Plotly.newPlot('chart-quartiles', [
-                { x: qLabels, y: countQ('_SJR_Q'), name: 'SJR', type: 'bar', marker: { color: '#2563eb' } },
-                { x: qLabels, y: countQ('_CiteScore_Q'), name: 'CiteScore', type: 'bar', marker: { color: '#10b981' } },
-                { x: qLabels, y: countQ('_SNIP_Q'), name: 'SNIP', type: 'bar', marker: { color: '#8b5cf6' } }
+                { x: qLabels, y: countQ('_SJR_Q'), name: 'SJR', type: 'bar', marker: { color: '#BF2723' } },
+                { x: qLabels, y: countQ('_CiteScore_Q'), name: 'CiteScore', type: 'bar', marker: { color: '#18181B' } },
+                { x: qLabels, y: countQ('_SNIP_Q'), name: 'SNIP', type: 'bar', marker: { color: '#A1A1AA' } }
             ], {
                 ...commonLayout,
                 barmode: 'group',
@@ -459,7 +503,7 @@
                 y: topKw.map(d => d[0]),
                 type: 'bar',
                 orientation: 'h',
-                marker: { color: '#3b82f6' }
+                marker: { color: '#BF2723' }
             }], {
                 ...commonLayout,
                 margin: { t: 10, b: 25, l: 165, r: 20 },
@@ -473,7 +517,7 @@
                 y: topAreas.map(d => d[0].length > 34 ? d[0].slice(0, 34) + '…' : d[0]),
                 type: 'bar',
                 orientation: 'h',
-                marker: { color: '#10b981' }
+                marker: { color: '#737373' }
             }], {
                 ...commonLayout,
                 margin: { t: 10, b: 25, l: 210, r: 20 },
@@ -520,7 +564,7 @@
                         to,
                         value: weight,
                         title: `Ligações conjuntas: ${weight}`,
-                        color: { color: '#e4e4e7', highlight: '#2563eb', hover: '#93c5fd' }
+                        color: { color: '#e4e4e7', highlight: '#BF2723', hover: '#921C19' }
                     });
                     degreeMap[from] = (degreeMap[from] || 0) + weight;
                     degreeMap[to] = (degreeMap[to] || 0) + weight;
@@ -537,10 +581,17 @@
                     value: nodeFreq[id],
                     title: `${id}\nPublicações: ${nodeFreq[id]} | Coautoria/Ligações: ${degreeMap[id] || 0}`,
                     color: {
-                        background: palette[colorIdx],
-                        border: '#ffffff',
-                        highlight: { background: '#18181b', border: '#2563eb' }
-                    },
+    background: palette[colorIdx],
+    border: '#FFFFFF',
+    highlight: {
+        background: '#921C19',
+        border: '#18181B'
+    },
+    hover: {
+        background: '#D97770',
+        border: '#BF2723'
+    }
+},
                     font: {
                         size: isAuthors ? 13 : 12,
                         color: '#18181b',
