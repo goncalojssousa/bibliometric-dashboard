@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Bibliométrico | Análise de Redes & Indicadores</title>
+    
+    <!-- Bibliotecas CDN: TailwindCSS, SheetJS (Excel), Plotly (Gráficos), Vis-Network (Redes) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
+    <style>
+        body { background-color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; }
+        .network-container { height: 550px; width: 100%; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #ffffff; }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #1d4ed8; font-weight: 600; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Cabeçalho -->
+    <header class="bg-slate-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Dashboard Bibliométrico</h1>
+                <p class="text-slate-400 text-sm mt-1">Análise de Produção Científica, Impacto e Redes de Ligação</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="status-badge" class="px-3 py-1 text-xs font-medium rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    A carregar VOSVIEWER.xlsx...
+                </span>
+                <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition">
+                    Carregar outro .xlsx
+                    <input type="file" id="file-upload" accept=".xlsx, .xls" class="hidden" />
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Filtros Globais -->
+        <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase">Ano Inicial</label>
+                    <select id="filter-year-min" class="mt-1 block w-28 rounded-md border-slate-300 border p-1.5 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase">Ano Final</label>
+                    <select id="filter-year-max" class="mt-1 block w-28 rounded-md border-slate-300 border p-1.5 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase">Acesso Aberto</label>
+                    <select id="filter-oa" class="mt-1 block w-40 rounded-md border-slate-300 border p-1.5 text-sm">
+                        <option value="ALL">Todos os tipos</option>
+                        <option value="OA">Apenas Open Access</option>
+                        <option value="CLOSED">Acesso Restrito</option>
+                    </select>
+                </div>
+            </div>
+            <button id="btn-reset" class="text-sm text-slate-500 hover:text-slate-800 underline">Repor Filtros</button>
+        </section>
+
+        <!-- Cartões de KPIs -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Publicações</p>
+                <p id="kpi-docs" class="text-3xl font-bold text-slate-900 mt-2">-</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Total de Citações</p>
+                <p id="kpi-citations" class="text-3xl font-bold text-blue-600 mt-2">-</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Média Citações/Doc</p>
+                <p id="kpi-avg-cit" class="text-3xl font-bold text-slate-900 mt-2">-</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">FWCI Médio</p>
+                <p id="kpi-fwci" class="text-3xl font-bold text-emerald-600 mt-2">-</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Visualizações</p>
+                <p id="kpi-views" class="text-3xl font-bold text-indigo-600 mt-2">-</p>
+            </div>
+        </section>
+
+        <!-- Gráficos Bibliométricos -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-base font-bold text-slate-800 mb-2">Evolução Temporal: Publicações e Citações</h2>
+                <div id="chart-timeline" class="h-80"></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-base font-bold text-slate-800 mb-2">Top Áreas Temáticas (ASJC)</h2>
+                <div id="chart-areas" class="h-80"></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-base font-bold text-slate-800 mb-2">Top Palavras-Chave dos Autores</h2>
+                <div id="chart-keywords" class="h-80"></div>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-base font-bold text-slate-800 mb-2">Distribuição Geográfica (Países/Regiões)</h2>
+                <div id="chart-countries" class="h-80"></div>
+            </div>
+        </section>
+
+        <!-- Redes Bibliométricas Interativas -->
+        <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Redes de Ligação Bibliométrica (Estilo VOSviewer)</h2>
+                    <p class="text-xs text-slate-500">Arraste os nós, faça zoom ou clique para destacar ligações diretas.</p>
+                </div>
+                
+                <!-- Controlo de Frequência Mínima -->
+                <div class="flex items-center gap-3 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                    <label for="min-occ" class="text-xs font-semibold text-slate-600">Ocorrências Mínimas:</label>
+                    <input type="number" id="min-occ" value="1" min="1" max="10" class="w-16 border border-slate-300 rounded px-2 py-1 text-sm text-center">
+                </div>
+            </div>
+
+            <!-- Separadores de Rede -->
+            <div class="flex gap-6 border-b border-slate-200 text-sm">
+                <button data-net="keywords" class="net-tab tab-active pb-3 transition">Rede de Keywords</button>
+                <button data-net="areas" class="net-tab text-slate-500 hover:text-slate-800 pb-3 transition">Rede de Áreas Temáticas</button>
+                <button data-net="authors" class="net-tab text-slate-500 hover:text-slate-800 pb-3 transition">Rede de Coautoria</button>
+                <button data-net="countries" class="net-tab text-slate-500 hover:text-slate-800 pb-3 transition">Colaboração Internacional</button>
+            </div>
+
+            <!-- Contentor da Rede -->
+            <div id="network-graph" class="network-container"></div>
+            <div id="network-stats" class="text-xs text-slate-500 flex justify-between"></div>
+        </section>
+
+        <!-- Tabela de Documentos -->
+        <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-3">
+                <h2 class="text-lg font-bold text-slate-900">Lista de Publicações</h2>
+                <input type="text" id="search-table" placeholder="Pesquisar título, autor ou periódico..." class="w-full sm:w-72 border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+                        <tr>
+                            <th class="px-4 py-3 text-left">Ano</th>
+                            <th class="px-4 py-3 text-left">Título</th>
+                            <th class="px-4 py-3 text-left">Autores</th>
+                            <th class="px-4 py-3 text-left">Fonte</th>
+                            <th class="px-4 py-3 text-right">Citações</th>
+                            <th class="px-4 py-3 text-right">FWCI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="docs-table-body" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        let rawData = [];
+        let filteredData = [];
+        let currentNetworkType = 'keywords';
+        let networkInstance = null;
+
+        // Cores por cluster/grupo
+        const palette = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1'];
+
+        // 1. Carregamento automático do ficheiro no mesmo diretório (GitHub Pages)
+        async function loadDefaultExcel() {
+            const badge = document.getElementById('status-badge');
+            try {
+                const response = await fetch('./VOSVIEWER.xlsx');
+                if (!response.ok) throw new Error('Ficheiro não encontrado no diretório.');
+                const arrayBuffer = await response.arrayBuffer();
+                processWorkbook(arrayBuffer);
+                badge.textContent = 'VOSVIEWER.xlsx carregado';
+                badge.className = 'px-3 py-1 text-xs font-medium rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            } catch (err) {
+                badge.textContent = 'Carregue manualmente o .xlsx';
+                badge.className = 'px-3 py-1 text-xs font-medium rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                console.warn(err);
+            }
+        }
+
+        // Upload manual alternativo (útil para testes locais sem servidor HTTP)
+        document.getElementById('file-upload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                processWorkbook(evt.target.result);
+                const badge = document.getElementById('status-badge');
+                badge.textContent = file.name + ' carregado';
+                badge.className = 'px-3 py-1 text-xs font-medium rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        function processWorkbook(buffer) {
+            const workbook = XLSX.read(buffer, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            rawData = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+            initFilters();
+            applyFilters();
+        }
+
+        function initFilters() {
+            const years = [...new Set(rawData.map(r => Number(r.Year)).filter(Boolean))].sort((a, b) => a - b);
+            const minSel = document.getElementById('filter-year-min');
+            const maxSel = document.getElementById('filter-year-max');
+            minSel.innerHTML = '';
+            maxSel.innerHTML = '';
+
+            years.forEach(y => {
+                minSel.add(new Option(y, y));
+                maxSel.add(new Option(y, y));
+            });
+            minSel.value = years[0];
+            maxSel.value = years[years.length - 1];
+        }
+
+        function applyFilters() {
+            const minYear = Number(document.getElementById('filter-year-min').value);
+            const maxYear = Number(document.getElementById('filter-year-max').value);
+            const oaFilter = document.getElementById('filter-oa').value;
+            const searchQuery = document.getElementById('search-table').value.toLowerCase();
+
+            filteredData = rawData.filter(row => {
+                const y = Number(row.Year);
+                if (y < minYear || y > maxYear) return false;
+                
+                const isOA = row['Open Access'] && row['Open Access'].trim() !== '' && row['Open Access'] !== '-';
+                if (oaFilter === 'OA' && !isOA) return false;
+                if (oaFilter === 'CLOSED' && isOA) return false;
+
+                if (searchQuery) {
+                    const text = `${row.Title} ${row.Authors} ${row['Scopus Source title']}`.toLowerCase();
+                    if (!text.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            updateKPIs();
+            renderCharts();
+            renderNetwork();
+            renderTable();
+        }
+
+        function updateKPIs() {
+            const totalDocs = filteredData.length;
+            const totalCit = filteredData.reduce((acc, r) => acc + (Number(r.Citations) || 0), 0);
+            const totalViews = filteredData.reduce((acc, r) => acc + (Number(r.Views) || 0), 0);
+            const validFwci = filteredData.map(r => Number(r['Field-Weighted Citation Impact'])).filter(v => !isNaN(v) && v > 0);
+            const avgFwci = validFwci.length ? (validFwci.reduce((a, b) => a + b, 0) / validFwci.length) : 0;
+
+            document.getElementById('kpi-docs').textContent = totalDocs;
+            document.getElementById('kpi-citations').textContent = totalCit.toLocaleString('pt-PT');
+            document.getElementById('kpi-avg-cit').textContent = totalDocs ? (totalCit / totalDocs).toFixed(1) : '0';
+            document.getElementById('kpi-fwci').textContent = avgFwci.toFixed(2);
+            document.getElementById('kpi-views').textContent = totalViews.toLocaleString('pt-PT');
+        }
+
+        function extractItems(row, colName, separator, normalizeLower = false) {
+            const val = row[colName];
+            if (!val || val === '-') return [];
+            return String(val).split(separator)
+                .map(s => s.trim())
+                .filter(s => s && s !== '-')
+                .map(s => normalizeLower ? s.toLowerCase() : s);
+        }
+
+        function countFrequencies(colName, separator, normalizeLower = false) {
+            const counts = {};
+            filteredData.forEach(row => {
+                const items = [...new Set(extractItems(row, colName, separator, normalizeLower))];
+                items.forEach(item => {
+                    counts[item] = (counts[item] || 0) + 1;
+                });
+            });
+            return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        }
+
+        function renderCharts() {
+            // 1. Linha Temporal (Publicações + Citações)
+            const yearMap = {};
+            filteredData.forEach(r => {
+                const y = r.Year;
+                if (!yearMap[y]) yearMap[y] = { docs: 0, cits: 0 };
+                yearMap[y].docs += 1;
+                yearMap[y].cits += (Number(r.Citations) || 0);
+            });
+            const sortedYears = Object.keys(yearMap).sort();
+
+            Plotly.newPlot('chart-timeline', [
+                {
+                    x: sortedYears,
+                    y: sortedYears.map(y => yearMap[y].docs),
+                    name: 'Publicações',
+                    type: 'bar',
+                    marker: { color: '#2563eb' }
+                },
+                {
+                    x: sortedYears,
+                    y: sortedYears.map(y => yearMap[y].cits),
+                    name: 'Citações',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    yaxis: 'y2',
+                    line: { color: '#10b981', width: 3 }
+                }
+            ], {
+                margin: { t: 20, b: 40, l: 45, r: 45 },
+                yaxis: { title: 'Artigos' },
+                yaxis2: { title: 'Citações', overlaying: 'y', side: 'right' },
+                legend: { orientation: 'h', y: 1.15 }
+            }, { responsive: true });
+
+            // 2. Top Áreas Temáticas (ASJC)
+            const topAreas = countFrequencies('All Science Journal Classification (ASJC) field name', '|').slice(0, 10).reverse();
+            Plotly.newPlot('chart-areas', [{
+                x: topAreas.map(d => d[1]),
+                y: topAreas.map(d => d[0].length > 35 ? d[0].slice(0, 35) + '...' : d[0]),
+                type: 'bar',
+                orientation: 'h',
+                marker: { color: '#0ea5e9' }
+            }], { margin: { t: 10, b: 30, l: 210, r: 20 } }, { responsive: true });
+
+            // 3. Top Keywords
+            const topKw = countFrequencies('Authors Keywords', ';', true).slice(0, 12).reverse();
+            Plotly.newPlot('chart-keywords', [{
+                x: topKw.map(d => d[1]),
+                y: topKw.map(d => d[0]),
+                type: 'bar',
+                orientation: 'h',
+                marker: { color: '#8b5cf6' }
+            }], { margin: { t: 10, b: 30, l: 170, r: 20 } }, { responsive: true });
+
+            // 4. Países
+            const topCountries = countFrequencies('Country/Region', '|').slice(0, 10).reverse();
+            Plotly.newPlot('chart-countries', [{
+                x: topCountries.map(d => d[1]),
+                y: topCountries.map(d => d[0]),
+                type: 'bar',
+                orientation: 'h',
+                marker: { color: '#f59e0b' }
+            }], { margin: { t: 10, b: 30, l: 120, r: 20 } }, { responsive: true });
+        }
+
+        function renderNetwork() {
+            const minOcc = Math.max(1, Number(document.getElementById('min-occ').value) || 1);
+            
+            let colName = 'Authors Keywords';
+            let sep = ';';
+            let lower = true;
+
+            if (currentNetworkType === 'areas') {
+                colName = 'All Science Journal Classification (ASJC) field name';
+                sep = '|';
+                lower = false;
+            } else if (currentNetworkType === 'authors') {
+                colName = 'Authors';
+                sep = '|';
+                lower = false;
+            } else if (currentNetworkType === 'countries') {
+                colName = 'Country/Region';
+                sep = '|';
+                lower = false;
+            }
+
+            const nodeFreq = {};
+            const edgeFreq = {};
+
+            filteredData.forEach(row => {
+                const items = [...new Set(extractItems(row, colName, sep, lower))];
+                items.forEach(item => {
+                    nodeFreq[item] = (nodeFreq[item] || 0) + 1;
+                });
+
+                for (let i = 0; i < items.length; i++) {
+                    for (let j = i + 1; j < items.length; j++) {
+                        const pair = [items[i], items[j]].sort().join('|||');
+                        edgeFreq[pair] = (edgeFreq[pair] || 0) + 1;
+                    }
+                }
+            });
+
+            const validNodes = Object.keys(nodeFreq).filter(k => nodeFreq[k] >= minOcc);
+            const validSet = new Set(validNodes);
+
+            // Deteção simples de comunidade por grau de ligação para coloração
+            const degreeMap = {};
+            const edges = [];
+            Object.entries(edgeFreq).forEach(([pair, weight]) => {
+                const [from, to] = pair.split('|||');
+                if (validSet.has(from) && validSet.has(to)) {
+                    edges.push({
+                        from,
+                        to,
+                        value: weight,
+                        title: `Coocorrências: ${weight}`,
+                        color: { color: '#cbd5e1', highlight: '#2563eb' }
+                    });
+                    degreeMap[from] = (degreeMap[from] || 0) + weight;
+                    degreeMap[to] = (degreeMap[to] || 0) + weight;
+                }
+            });
+
+            const nodes = validNodes.map((id, idx) => {
+                const clusterIdx = (degreeMap[id] || idx) % palette.length;
+                return {
+                    id,
+                    label: id,
+                    value: nodeFreq[id],
+                    title: `${id} (Ocorrências: ${nodeFreq[id]} | Ligações: ${degreeMap[id] || 0})`,
+                    color: {
+                        background: palette[clusterIdx],
+                        border: '#1e293b',
+                        highlight: { background: '#facc15', border: '#0f172a' }
+                    },
+                    font: { size: 13, color: '#1e293b', face: 'Inter' }
+                };
+            });
+
+            const container = document.getElementById('network-graph');
+            const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+            const options = {
+                nodes: {
+                    shape: 'dot',
+                    scaling: { min: 10, max: 35 }
+                },
+                edges: {
+                    scaling: { min: 1, max: 6 },
+                    smooth: { type: 'continuous' }
+                },
+                physics: {
+                    stabilization: { iterations: 150 },
+                    barnesHut: { gravitationalConstant: -3000, springLength: 140 }
+                },
+                interaction: { hover: true, tooltipDelay: 150 }
+            };
+
+            if (networkInstance) networkInstance.destroy();
+            networkInstance = new vis.Network(container, data, options);
+
+            document.getElementById('network-stats').innerHTML = `
+                <span>Nós visíveis: <strong>${nodes.length}</strong> | Ligações (arestas): <strong>${edges.length}</strong></span>
+                <span>Tamanho do nó = Frequência nos documentos | Espessura da linha = Força de coocorrência</span>
+            `;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('docs-table-body');
+            tbody.innerHTML = '';
+
+            const sorted = [...filteredData].sort((a, b) => (Number(b.Citations) || 0) - (Number(a.Citations) || 0));
+
+            sorted.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                const doiLink = row.DOI && row.DOI !== '-' ? `https://doi.org/${row.DOI}` : '#';
+                
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-medium text-slate-700">${row.Year || '-'}</td>
+                    <td class="px-4 py-3">
+                        <a href="${doiLink}" target="_blank" class="text-blue-600 hover:underline font-medium">
+                            ${row.Title || 'Sem título'}
+                        </a>
+                    </td>
+                    <td class="px-4 py-3 text-slate-600 text-xs">${String(row.Authors || '').replace(/\|/g, '; ')}</td>
+                    <td class="px-4 py-3 text-slate-600 text-xs">${row['Scopus Source title'] || '-'}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-slate-900">${row.Citations || 0}</td>
+                    <td class="px-4 py-3 text-right text-emerald-700 font-medium">${Number(row['Field-Weighted Citation Impact'] || 0).toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Eventos de interface
+        ['filter-year-min', 'filter-year-max', 'filter-oa'].forEach(id => {
+            document.getElementById(id).addEventListener('change', applyFilters);
+        });
+        document.getElementById('search-table').addEventListener('input', applyFilters);
+        document.getElementById('min-occ').addEventListener('change', renderNetwork);
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            initFilters();
+            document.getElementById('filter-oa').value = 'ALL';
+            document.getElementById('search-table').value = '';
+            document.getElementById('min-occ').value = 1;
+            applyFilters();
+        });
+
+        document.querySelectorAll('.net-tab').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.net-tab').forEach(b => {
+                    b.classList.remove('tab-active');
+                    b.classList.add('text-slate-500');
+                });
+                e.target.classList.add('tab-active');
+                e.target.classList.remove('text-slate-500');
+                currentNetworkType = e.target.dataset.net;
+                renderNetwork();
+            });
+        });
+
+        // Iniciar ao carregar a página
+        window.addEventListener('DOMContentLoaded', loadDefaultExcel);
+    </script>
+</body>
+</html>
